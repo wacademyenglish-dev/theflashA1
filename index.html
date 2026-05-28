@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX Masterclass: The Flash</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700;900&family=Inter:wght@400;600;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        flash: {
+                            red: '#dc2626',
+                            redDark: '#991b1b',
+                            yellow: '#fde047',
+                            yellowGlow: 'rgba(253, 224, 71, 0.6)',
+                            blue: '#2563eb',
+                            blueDark: '#1e3a8a',
+                            black: '#0f172a',
+                            text: '#1e293b'
+                        }
+                    },
+                    fontFamily: {
+                        hero: ['Oswald', 'sans-serif'],
+                        tech: ['Orbitron', 'sans-serif'],
+                        base: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ==================================================================
+           DYNAMIC THEME ENGINE: CENTRAL CITY vs FLASHPOINT
+           ================================================================== */
+        
+        :root {
+            /* Theme 1: Central City (Pleasant Dark Red - Fotofobia Friendly) */
+            --bg-top: #2a0808; 
+            --bg-bot: #591010;
+            --panel-bg: rgba(30, 5, 5, 0.85);
+            --text-main: #f8fafc;
+            --text-muted: #fca5a5;
+            --accent: #fde047; /* Lightning Yellow */
+            --accent-glow: rgba(253, 224, 71, 0.4);
+            --secondary: #60a5fa; /* Speed Force Blue */
+            --border-color: #991b1b;
+            --btn-text: #000000;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        body.theme-flashpoint {
+            /* Theme 2: Flashpoint Timeline (Dark, Electric Blue, Red Neon) */
+            --bg-top: #020617;
+            --bg-bot: #0f172a;
+            --panel-bg: rgba(15, 23, 42, 0.85); 
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #2563eb; /* Speed Force Blue */
+            --accent-glow: rgba(37, 99, 235, 0.6);
+            --secondary: #dc2626; /* Warning Red */
+            --border-color: #1e3a8a;
+            --btn-text: #ffffff;
+            --shadow: 0 0 30px rgba(37, 99, 235, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-bot);
+            background-image: linear-gradient(135deg, var(--bg-top), var(--bg-bot));
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.6s ease-in-out;
+            overflow: hidden;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* Typography */
+        h1, h2, h3, .font-hero { font-family: 'Oswald', sans-serif; text-transform: uppercase; }
+        .font-tech { font-family: 'Orbitron', sans-serif; }
+
+        /* Component Styles */
+        .tf-panel {
+            background: var(--panel-bg); backdrop-filter: blur(10px);
+            border: 2px solid var(--border-color); box-shadow: var(--shadow);
+            border-radius: 1rem; transition: all 0.4s ease;
+        }
+
+        .tf-btn {
+            background-color: var(--accent); color: var(--btn-text);
+            font-family: 'Oswald', sans-serif; font-size: 1.25rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 2px;
+            box-shadow: 0 8px 20px var(--accent-glow); transition: all 0.2s ease;
+            border-radius: 0.5rem; border: none; cursor: pointer;
+        }
+        .tf-btn:hover { transform: translateY(-3px) skewX(-2deg); box-shadow: 0 12px 25px var(--accent-glow); filter: brightness(1.1); }
+        .tf-btn:active { transform: translateY(1px); }
+
+        .btn-outline { background-color: transparent; border: 2px solid var(--border-color); color: var(--text-muted); transition: all 0.2s; border-radius: 0.5rem; font-family: 'Oswald'; font-weight: bold; }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); background-color: var(--accent-glow); }
+
+        /* --- Scroll & Slide Layout --- */
+        .slide { display: none; opacity: 0; width: 100%; min-height: 100%; flex-direction: column; padding: 1.5rem; position: relative; z-index: 10; }
+        .slide.active { display: flex; animation: rushIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .slide.active::before, .slide.active::after { content: ''; margin: auto; }
+        
+        .page-content { width: 100%; max-width: 950px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; flex-shrink: 0; padding: 2rem 0; margin: 0 auto; }
+
+        @keyframes rushIn {
+            from { opacity: 0; transform: translateX(50px) skewX(-5deg); }
+            to { opacity: 1; transform: translateX(0) skewX(0); }
+        }
+
+        /* --- Interactive Elements --- */
+        .interactive-card { cursor: pointer; transition: all 0.3s ease; }
+        .interactive-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: var(--shadow); }
+        .reveal-content { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.4s ease; }
+        .interactive-card.open .reveal-content { max-height: 500px; opacity: 1; margin-top: 1rem; padding-top: 1rem; border-top: 2px dashed var(--border-color); }
+
+        /* Flip Card (For Verbs) */
+        .flip-card { background-color: transparent; width: 100%; height: 150px; perspective: 1000px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 0.75rem; border: 2px solid var(--border-color); font-family: 'Oswald'; font-size: 1.5rem; font-weight: bold; text-transform: uppercase; }
+        .flip-card-front { background-color: var(--panel-bg); color: var(--text-main); }
+        .flip-card-back { background-color: var(--accent); color: var(--btn-text); transform: rotateY(180deg); box-shadow: var(--shadow); }
+
+        /* Match Game Logic */
+        .match-btn { width: 100%; padding: 1.25rem; text-align: left; border: 2px solid var(--border-color); border-radius: 0.5rem; background: var(--panel-bg); cursor: pointer; transition: all 0.2s; font-family: var(--font-base); font-weight: 700; color: var(--text-main); }
+        .match-btn:hover:not(.matched) { border-color: var(--accent); }
+        .match-btn.selected { border-color: var(--secondary); background: var(--secondary); color: #000; transform: scale(1.02); }
+        .match-btn.matched { border-color: #10b981; background: rgba(16, 185, 129, 0.1); color: #10b981; pointer-events: none; }
+        @keyframes shakeError { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); border-color: red; } 50% { transform: translateX(5px); border-color: red; } 75% { transform: translateX(-5px); border-color: red; } }
+        .error-shake { animation: shakeError 0.4s ease; }
+
+        /* Follow-up Boxes */
+        .follow-up-box { background: rgba(0,0,0,0.03); border-left: 4px solid var(--secondary); padding: 1rem; border-radius: 0 0.5rem 0.5rem 0; margin-top: 1rem; text-align: left; }
+        body.theme-flashpoint .follow-up-box { background: rgba(255,255,255,0.05); }
+
+        .speaking-starter { background: var(--panel-bg); border: 2px solid var(--border-color); border-left: 6px solid var(--secondary); box-shadow: var(--shadow); padding: 1.25rem 1.5rem; margin-top: 1.5rem; text-align: left; border-radius: 0.5rem; }
+
+        /* --- THE SPEED FORCE TRANSITION --- */
+        #speed-force-layer { position: fixed; inset: 0; background: #000; z-index: 9999; display: none; opacity: 1; pointer-events: none; overflow: hidden; }
+        .lightning { position: absolute; width: 2px; height: 100%; background: #fde047; box-shadow: 0 0 20px #fde047, 0 0 40px #3b82f6; opacity: 0; }
+        .speed-active { display: block !important; animation: timeTravel 3s forwards; }
+        @keyframes timeTravel {
+            0% { opacity: 0; filter: contrast(1); }
+            10% { opacity: 1; filter: contrast(2) invert(1); }
+            20% { opacity: 1; filter: contrast(3) hue-rotate(90deg); transform: scale(1.1); }
+            80% { opacity: 1; filter: contrast(2) hue-rotate(180deg); transform: scale(1.5); }
+            100% { opacity: 0; filter: contrast(1); transform: scale(1); }
+        }
+
+        /* Praise Pop-up */
+        @keyframes toastUp { 0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; } 10% { transform: translate(-50%, 0) scale(1.1) skewX(-5deg); opacity: 1; filter: drop-shadow(0 0 20px var(--accent-glow)); } 15% { transform: translate(-50%, 0) scale(1) skewX(0); opacity: 1; } 90% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; } }
+        .praise-anim { animation: toastUp 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    </style>
+</head>
+<body class="selection:bg-[var(--accent)] selection:text-[var(--btn-text)]">
+
+    <!-- SPEED FORCE LAYER -->
+    <div id="speed-force-layer">
+        <!-- Generated lightning bolts via JS -->
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-[#fde047] font-hero">
+            <span class="text-7xl mb-4 font-black italic drop-shadow-[0_0_20px_#2563eb]">⚡</span>
+            <span class="text-5xl mt-2 tracking-widest uppercase italic animate-pulse">BREAKING THE TIMELINE</span>
+        </div>
+    </div>
+
+    <!-- GIANT PRAISE POPUP -->
+    <div id="praise-popup" class="fixed top-[15%] left-1/2 hidden text-[var(--accent)] font-black text-2xl md:text-3xl text-center z-[10000] uppercase tracking-widest w-full pointer-events-none transform -translate-x-1/2 font-hero italic">
+        <span id="praise-text" class="bg-[var(--panel-bg)] px-8 py-4 border-2 border-[var(--accent)] rounded-xl inline-flex items-center gap-3 shadow-2xl backdrop-blur-md"></span>
+    </div>
+
+    <!-- TOP BAR -->
+    <header class="fixed top-0 left-0 w-full h-16 tf-panel rounded-none border-t-0 border-l-0 border-r-0 border-b-2 z-40 flex items-center justify-between px-4 md:px-8 transition-colors duration-1000">
+        <div class="flex items-center gap-3 md:gap-4">
+            <span class="text-2xl drop-shadow-md" id="header-icon">⚡</span>
+            <h1 class="font-hero font-black tracking-widest text-xl text-[var(--accent)] uppercase hidden md:block italic" id="header-title">Central City Labs</h1>
+            <span class="bg-[var(--accent-glow)] border border-[var(--accent)] text-[var(--text-main)] font-bold text-[10px] md:text-xs px-3 py-1 rounded-full tracking-widest uppercase font-tech">A1+ Level</span>
+        </div>
+        <div class="flex items-center gap-3 md:gap-5">
+            <!-- Praise System -->
+            <div class="flex items-center gap-2 bg-black/5 border border-[var(--border-color)] rounded-full px-3 py-1 shadow-inner hidden md:flex">
+                <span class="text-[10px] text-[var(--text-muted)] font-bold mr-1 uppercase tracking-widest font-tech">Speed:</span>
+                <button onclick="triggerPraise('TOO FAST! ⚡')" class="text-lg hover:scale-125 transition-transform">⚡</button>
+                <button onclick="triggerPraise('TIME SAVED! ⏳')" class="text-lg hover:scale-125 transition-transform">⏳</button>
+                <button onclick="triggerPraise('HERO! 🦸‍♂️')" class="text-lg hover:scale-125 transition-transform">🦸‍♂️</button>
+            </div>
+            <button onclick="toggleFullscreen()" class="btn-outline px-4 py-1.5 text-[10px] md:text-xs uppercase tracking-widest hidden sm:block">Fullscreen</button>
+            <button onclick="toggleNotepad()" class="tf-btn px-5 py-1.5 text-sm uppercase tracking-widest shadow-md italic">CSI Notes</button>
+        </div>
+    </header>
+
+    <!-- MAIN APP WRAPPER -->
+    <main class="pt-16 pb-20 w-full flex-1 relative flex flex-col z-10 overflow-hidden double-click-area">
+        <div class="w-full h-full relative" id="slides-container">
+            
+            <!-- ========================================== -->
+            <!-- ACT I: THE FASTEST MAN ALIVE (Pages 1-5)   -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 1: COVER -->
+            <section class="slide active">
+                <div class="page-content">
+                    <!-- Centralized Cinematic Poster -->
+                    <div class="w-full max-w-[200px] md:max-w-[280px] tf-panel p-2 mb-6 shadow-2xl relative border-[var(--secondary)] mx-auto flex justify-center">
+                        <img src="https://media.posterstore.com/site_images/68631fe125436f8361d768c4_218927146_WB0201-5.jpg?auto=compress%2Cformat&fit=max&w=3840" alt="The Flash Poster" class="w-full h-auto object-cover opacity-95 rounded-lg">
+                    </div>
+                    <span class="text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase text-[var(--secondary)] mb-3 border border-[var(--secondary)] px-4 py-1 rounded-full bg-[var(--text-main)] font-tech">WOLFLIX Masterclass</span>
+                    <h1 class="text-6xl md:text-8xl font-hero font-black mb-1 text-[var(--accent)] uppercase tracking-tighter italic drop-shadow-md">The Flash</h1>
+                    <h2 class="text-sm md:text-xl font-bold text-[var(--text-muted)] mb-8 uppercase tracking-widest font-tech">Changing The Past</h2>
+                    
+                    <button onclick="nextSlide()" class="tf-btn px-10 py-4 text-xl md:text-2xl flex items-center gap-3 mx-auto">
+                        START RUNNING ⚡
+                    </button>
+                </div>
+            </section>
+
+            <!-- PAGE 2: WELCOME DIRECTIVE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Directive 01</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-8 font-black text-[var(--accent)] italic">Teacher Briefing</h1>
+                    
+                    <div class="tf-panel p-8 md:p-12 max-w-4xl w-full text-lg leading-relaxed text-left mx-auto border-l-8 border-l-[var(--secondary)]">
+                        <p class="mb-4 font-bold text-2xl border-b border-[var(--border-color)] pb-3 text-[var(--text-main)]">This is an A1+ (Beginner) Masterclass.</p>
+                        <p class="mb-6 opacity-90 text-[var(--text-muted)]">This class explores time travel. It is the perfect excuse to practice talking about the past and basic abilities in a fun, cinematic way.</p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded-xl border border-[var(--border-color)] mt-4">
+                            <h3 class="font-hero uppercase text-xl mb-3 text-[var(--accent)] tracking-widest font-black italic">Grammar Targets:</h3>
+                            <ul class="list-none pl-2 text-base space-y-4 font-bold text-[var(--text-main)]">
+                                <li class="flex items-center gap-3"><span class="text-2xl">🏃‍♂️</span> <strong>Can / Can't:</strong> Talking about abilities and possibilities.</li>
+                                <li class="flex items-center gap-3"><span class="text-2xl">⏳</span> <strong>Past Simple:</strong> Regular and Irregular verbs to "change the timeline".</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 3: WARM UP 1 (SPEED) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Warm-Up 1</h2>
+                    <h1 class="text-5xl md:text-7xl font-hero uppercase mb-10 font-black text-[var(--accent)] italic">Fast or Slow?</h1>
+                    
+                    <div class="tf-panel p-10 md:p-14 max-w-4xl w-full text-center mx-auto shadow-xl">
+                        <span class="text-7xl mb-8 block drop-shadow-md">⏱️</span>
+                        <p class="text-2xl md:text-3xl font-bold mb-8 leading-relaxed text-[var(--text-main)]">
+                            "The Flash does everything very fast. What about you? Are you a fast person or a slow person?"
+                        </p>
+                        
+                        <div class="speaking-starter mx-auto max-w-2xl bg-[var(--bg-top)]">
+                            <p class="font-bold text-[var(--accent)] font-tech text-xs mb-2 tracking-widest uppercase">🗣️ Discussion Prompt:</p>
+                            <p class="italic text-lg font-medium text-[var(--text-muted)]">"I usually eat very [ fast / slow ]."</p>
+                            <p class="italic text-lg font-medium text-[var(--text-muted)] mt-2">"When I walk, I walk very..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 4: WARM UP 2 (THE PAST) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Warm-Up 2</h2>
+                    <h1 class="text-5xl md:text-7xl font-hero uppercase mb-10 font-black text-[var(--accent)] italic">The Past</h1>
+                    
+                    <div class="tf-panel p-10 md:p-14 max-w-4xl w-full text-center border-t-8 border-[var(--secondary)] mx-auto">
+                        <span class="text-7xl mb-8 block drop-shadow-md">🔙</span>
+                        <p class="text-2xl md:text-3xl font-bold mb-8 leading-relaxed text-[var(--text-main)]">
+                            "If you could travel back in time, would you change a mistake from your past, or leave it alone?"
+                        </p>
+                        
+                        <div class="speaking-starter mx-auto max-w-2xl bg-[var(--bg-top)] border-l-[var(--secondary)]">
+                            <p class="font-bold text-[var(--secondary)] font-tech text-xs mb-2 tracking-widest uppercase">🗣️ Discussion Prompt:</p>
+                            <p class="italic text-lg font-medium text-[var(--text-main)]">"I think I [ would change / wouldn't change ] my past because..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 5: THE TRAGEDY -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">The Motivation</h2>
+                    <h1 class="text-5xl md:text-7xl font-hero uppercase mb-10 font-black text-[var(--accent)] italic">Barry's Mom</h1>
+                    
+                    <div class="tf-panel p-10 max-w-4xl w-full text-center mx-auto border-4 border-[var(--border-color)]">
+                        <p class="text-2xl font-bold mb-8 leading-relaxed text-[var(--text-main)]">
+                            When Barry Allen (The Flash) was a child, his mother died. His father went to prison for it. 
+                        </p>
+                        <p class="text-3xl font-black text-[var(--accent)] mb-6 font-hero italic">HE WANTS TO SAVE HER.</p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded-lg text-left border border-[var(--border-color)]">
+                            <p class="font-bold text-[var(--accent)] font-tech text-xs mb-1 tracking-widest uppercase">🗣️ Follow-up:</p>
+                            <p class="font-medium text-lg text-[var(--text-muted)]">"Do you think it is dangerous to try to save someone who already died in the past?"</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT II: PRE-TEACHING (Pages 6-11)          -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 6: LEXICON 1 (TIME) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Vocabulary</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-8 font-black text-[var(--accent)] italic">Time Travel</h1>
+                    <p class="text-center text-lg mb-8 text-[var(--text-muted)] font-bold">Select the word, then select its meaning. Click to match.</p>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto items-stretch">
+                        <!-- Words -->
+                        <div class="flex-1 space-y-4" id="lex1-words">
+                            <button class="match-btn word-btn-1" data-match="1" onclick="handleMatchSelect(this, 'word', 1)">The Past</button>
+                            <button class="match-btn word-btn-1" data-match="2" onclick="handleMatchSelect(this, 'word', 1)">The Future</button>
+                            <button class="match-btn word-btn-1" data-match="3" onclick="handleMatchSelect(this, 'word', 1)">Timeline</button>
+                            <button class="match-btn word-btn-1" data-match="4" onclick="handleMatchSelect(this, 'word', 1)">Consequences</button>
+                        </div>
+                        <!-- Definitions -->
+                        <div class="flex-1 space-y-4" id="lex1-defs">
+                            <div class="match-btn def-btn-1 relative" data-match="3" onclick="handleMatchSelect(this, 'def', 1)">
+                                <span class="def-text">The line of time showing events in order.</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-[var(--accent)] uppercase text-[10px] mb-1 font-tech">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">If you break the timeline, what happens?</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-1 relative" data-match="1" onclick="handleMatchSelect(this, 'def', 1)">
+                                <span class="def-text">The time before now. Yesterday, last year.</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-[var(--accent)] uppercase text-[10px] mb-1 font-tech">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">Do you like studying the history of the past?</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-1 relative" data-match="4" onclick="handleMatchSelect(this, 'def', 1)">
+                                <span class="def-text">The results of an action (usually bad results).</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-[var(--accent)] uppercase text-[10px] mb-1 font-tech">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">What are the consequences of not sleeping?</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-1 relative" data-match="2" onclick="handleMatchSelect(this, 'def', 1)">
+                                <span class="def-text">The time after now. Tomorrow, next year.</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-[var(--accent)] uppercase text-[10px] mb-1 font-tech">🗣️ Follow-up:</p>
+                                    <p class="text-[var(--text-main)]">Are you excited about your future?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 7: LEXICON 2 (ACTION VERBS) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Vocabulary</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-8 font-black text-[var(--accent)] italic">Hero Verbs</h1>
+                    <p class="text-center text-lg mb-8 text-[var(--text-muted)] font-bold">Match the action verbs to their meanings.</p>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto items-stretch">
+                        <!-- Words -->
+                        <div class="flex-1 space-y-4" id="lex2-words">
+                            <button class="match-btn word-btn-2" data-match="1" onclick="handleMatchSelect(this, 'word', 2)">To Save</button>
+                            <button class="match-btn word-btn-2" data-match="2" onclick="handleMatchSelect(this, 'word', 2)">To Destroy</button>
+                            <button class="match-btn word-btn-2" data-match="3" onclick="handleMatchSelect(this, 'word', 2)">To Change</button>
+                            <button class="match-btn word-btn-2" data-match="4" onclick="handleMatchSelect(this, 'word', 2)">To Die</button>
+                        </div>
+                        <!-- Definitions -->
+                        <div class="flex-1 space-y-4" id="lex2-defs">
+                            <div class="match-btn def-btn-2 relative" data-match="4" onclick="handleMatchSelect(this, 'def', 2)">
+                                <span class="def-text">To stop living.</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-[var(--accent)] uppercase text-[10px] mb-1 font-tech">🗣️ Prompt:</p>
+                                    <p class="text-[var(--text-main)]">Barry's mom died. How does this make him feel?</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-2 relative" data-match="1" onclick="handleMatchSelect(this, 'def', 2)">
+                                <span class="def-text">To keep someone safe from danger.</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-[var(--accent)] uppercase text-[10px] mb-1 font-tech">🗣️ Prompt:</p>
+                                    <p class="text-[var(--text-main)]">Who saves you when you have a problem?</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-2 relative" data-match="3" onclick="handleMatchSelect(this, 'def', 2)">
+                                <span class="def-text">To make something different.</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-[var(--accent)] uppercase text-[10px] mb-1 font-tech">🗣️ Prompt:</p>
+                                    <p class="text-[var(--text-main)]">Do you like to change your hair color?</p>
+                                </div>
+                            </div>
+                            <div class="match-btn def-btn-2 relative" data-match="2" onclick="handleMatchSelect(this, 'def', 2)">
+                                <span class="def-text">To break something so it cannot be fixed.</span>
+                                <div class="follow-up hidden mt-3 pt-3 border-t border-gray-300 text-sm">
+                                    <p class="font-bold text-[var(--accent)] uppercase text-[10px] mb-1 font-tech">🗣️ Prompt:</p>
+                                    <p class="text-[var(--text-main)]">Have you ever destroyed a toy when you were young?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 8: GRAMMAR 1 (CAN / CAN'T) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Grammar Focus</h2>
+                    <h1 class="text-5xl md:text-7xl font-hero uppercase mb-8 font-black text-[var(--accent)] italic">Abilities</h1>
+                    
+                    <div class="tf-panel p-10 max-w-4xl mx-auto w-full text-left border-t-4 border-[var(--secondary)]">
+                        <p class="text-xl font-bold mb-6 border-b border-[var(--border-color)] pb-4">We use <strong class="text-[var(--secondary)] text-2xl font-hero">CAN</strong> and <strong class="text-orange-400 text-2xl font-hero">CAN'T</strong> to talk about abilities and possibilities.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-[var(--bg-top)] p-6 rounded-lg border border-[var(--border-color)]">
+                                <h3 class="text-xl font-black text-[var(--secondary)] mb-2 uppercase font-hero">Positive (+)</h3>
+                                <p class="text-lg font-medium">"I <span class="text-[var(--secondary)] font-bold">can</span> run very fast."</p>
+                                <p class="text-lg font-medium mt-2">"He <span class="text-[var(--secondary)] font-bold">can</span> go back in time."</p>
+                            </div>
+                            <div class="bg-[var(--bg-top)] p-6 rounded-lg border border-[var(--border-color)]">
+                                <h3 class="text-xl font-black text-orange-400 mb-2 uppercase font-hero">Negative (-)</h3>
+                                <p class="text-lg font-medium">"You <span class="text-orange-400 font-bold">can't</span> save everyone."</p>
+                                <p class="text-lg font-medium mt-2">"I <span class="text-orange-400 font-bold">can't</span> fly."</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 bg-[var(--bg-top)] border border-[var(--border-color)] p-4 rounded text-center">
+                            <p class="font-bold text-[var(--accent)] uppercase tracking-widest text-xs mb-2">🗣️ Ask the student:</p>
+                            <p class="text-lg font-bold">"What are two things you CAN do, and two things you CAN'T do?"</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 9: GRAMMAR 2 (PAST SIMPLE) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Grammar Focus</h2>
+                    <h1 class="text-5xl md:text-7xl font-hero uppercase mb-8 font-black text-[var(--accent)] italic">The Past</h1>
+                    
+                    <div class="tf-panel p-10 max-w-4xl mx-auto w-full text-center border-t-8 border-[var(--secondary)]">
+                        <p class="text-xl font-bold mb-8">To talk about the past, we use the <strong class="text-[var(--secondary)]">Past Simple</strong>.</p>
+                        
+                        <p class="text-sm font-bold text-[var(--text-muted)] uppercase tracking-widest mb-4">Click the cards to reveal the past forms and a question.</p>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
+                            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner">
+                                    <div class="flip-card-front flex-col">
+                                        <span class="text-3xl">DIE</span>
+                                    </div>
+                                    <div class="flip-card-back flex-col p-2 text-black">
+                                        <span class="text-2xl mb-1">DIED</span>
+                                        <span class="text-xs font-base font-normal mb-2 border-b border-black/20 pb-1 w-full">(Regular)</span>
+                                        <span class="text-[11px] font-base leading-tight italic">🗣️ Who died in the movie?</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner">
+                                    <div class="flip-card-front flex-col">
+                                        <span class="text-3xl">CHANGE</span>
+                                    </div>
+                                    <div class="flip-card-back flex-col p-2 text-black">
+                                        <span class="text-2xl mb-1">CHANGED</span>
+                                        <span class="text-xs font-base font-normal mb-2 border-b border-black/20 pb-1 w-full">(Regular)</span>
+                                        <span class="text-[11px] font-base leading-tight italic">🗣️ Have you changed your hair?</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner">
+                                    <div class="flip-card-front flex-col">
+                                        <span class="text-3xl">GO</span>
+                                    </div>
+                                    <div class="flip-card-back bg-[var(--secondary)] border-[var(--secondary)] flex-col p-2 text-black">
+                                        <span class="text-2xl mb-1">WENT</span>
+                                        <span class="text-xs font-base font-normal mb-2 border-b border-black/20 pb-1 w-full">(Irregular)</span>
+                                        <span class="text-[11px] font-base leading-tight italic">🗣️ Where did you go yesterday?</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                                <div class="flip-card-inner">
+                                    <div class="flip-card-front flex-col">
+                                        <span class="text-3xl">SEE</span>
+                                    </div>
+                                    <div class="flip-card-back bg-[var(--secondary)] border-[var(--secondary)] flex-col p-2 text-black">
+                                        <span class="text-2xl mb-1">SAW</span>
+                                        <span class="text-xs font-base font-normal mb-2 border-b border-black/20 pb-1 w-full">(Irregular)</span>
+                                        <span class="text-[11px] font-base leading-tight italic">🗣️ Who did you see today?</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 10: INTERACTIVE CHALLENGE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-8 font-black text-[var(--accent)] italic">Fix The Timeline</h1>
+                    <p class="text-center text-lg mb-8 text-[var(--text-muted)] font-bold max-w-2xl">Complete Barry's story using the Past Simple. Click to reveal the answer.</p>
+
+                    <div class="space-y-4 max-w-3xl mx-auto w-full text-lg font-bold">
+                        <div class="tf-panel p-6 border-l-4 border-l-[var(--secondary)] interactive-card text-left" onclick="this.classList.toggle('open')">
+                            <p class="text-[var(--text-main)] mb-2">1. Yesterday, I _______ (go) back in time.</p>
+                            <div class="reveal-content mt-3 border-t border-[var(--border-color)] pt-3">
+                                <div class="ans text-[var(--secondary)] font-hero text-2xl uppercase mb-3">> went</div>
+                                <div class="bg-[var(--bg-top)] p-3 rounded text-sm font-medium">
+                                    <span class="font-bold text-[var(--accent)] uppercase font-tech text-[10px]">🗣️ Prompt:</span> Where did you go yesterday?
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tf-panel p-6 border-l-4 border-l-orange-400 interactive-card text-left" onclick="this.classList.toggle('open')">
+                            <p class="text-[var(--text-main)] mb-2">2. I _______ (see) my mom again.</p>
+                            <div class="reveal-content mt-3 border-t border-[var(--border-color)] pt-3">
+                                <div class="ans text-orange-400 font-hero text-2xl uppercase mb-3">> saw</div>
+                                <div class="bg-[var(--bg-top)] p-3 rounded text-sm font-medium">
+                                    <span class="font-bold text-[var(--accent)] uppercase font-tech text-[10px]">🗣️ Prompt:</span> Who was the last person you saw this morning before leaving the house?
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tf-panel p-6 border-l-4 border-l-[var(--accent)] interactive-card text-left" onclick="this.classList.toggle('open')">
+                            <p class="text-[var(--text-main)] mb-2">3. Because I saved her, I _______ (change) the future.</p>
+                            <div class="reveal-content mt-3 border-t border-[var(--border-color)] pt-3">
+                                <div class="ans text-[var(--accent)] font-hero text-2xl uppercase mb-3">> changed</div>
+                                <div class="bg-[var(--bg-top)] p-3 rounded text-sm font-medium">
+                                    <span class="font-bold text-[var(--accent)] uppercase font-tech text-[10px]">🗣️ Prompt:</span> Have you ever changed your mind about a big decision?
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tf-panel p-6 border-l-4 border-l-gray-500 interactive-card text-left" onclick="this.classList.toggle('open')">
+                            <p class="text-[var(--text-main)] mb-2">4. But I accidentally _______ (break) the universe.</p>
+                            <div class="reveal-content mt-3 border-t border-[var(--border-color)] pt-3">
+                                <div class="ans text-gray-500 font-hero text-2xl uppercase mb-3">> broke</div>
+                                <div class="bg-[var(--bg-top)] p-3 rounded text-sm font-medium text-[var(--text-main)]">
+                                    <span class="font-bold text-[var(--accent)] uppercase font-tech text-[10px]">🗣️ Prompt:</span> What was the last thing you broke by accident?
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 11: SPEAKING YOUR ROUTINE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Speaking Module</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-8 font-black text-[var(--accent)] italic">Your History</h1>
+                    
+                    <div class="tf-panel p-10 md:p-12 max-w-4xl mx-auto w-full text-center shadow-xl">
+                        <span class="text-6xl mb-6 block">📅</span>
+                        <p class="text-xl font-bold mb-8 text-[var(--text-main)]">
+                            Tell me 3 things you did yesterday using the Past Simple. 
+                        </p>
+                        
+                        <div class="bg-[var(--bg-top)] p-6 rounded text-left border border-[var(--border-color)] mx-auto max-w-md">
+                            <p class="font-bold text-[var(--accent)] text-xs mb-2 tracking-widest uppercase font-tech">🗣️ Prompts:</p>
+                            <ul class="space-y-2 text-[var(--text-muted)] font-medium italic">
+                                <li>"Yesterday, I <span class="text-[var(--secondary)] font-bold">went</span> to..."</li>
+                                <li>"I <span class="text-[var(--secondary)] font-bold">saw</span>..."</li>
+                                <li>"I <span class="text-[var(--secondary)] font-bold">played</span> / <span class="text-[var(--secondary)] font-bold">ate</span> / <span class="text-[var(--secondary)] font-bold">watched</span>..."</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT III: THE FLASHPOINT (Transition)       -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 12: THE WARNING -->
+            <section class="slide text-center">
+                <div class="page-content">
+                    <div class="max-w-4xl mx-auto flex flex-col items-center justify-center w-full">
+                        <span class="text-8xl mb-6 block drop-shadow-md opacity-90">🦇</span>
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-sm text-[var(--secondary)] animate-pulse">The Warning</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-8 font-black text-[var(--text-main)] italic">Bruce Wayne</h1>
+                        <div class="tf-panel p-10 max-w-3xl border-t-8 border-t-gray-800 text-xl md:text-2xl leading-relaxed font-bold font-base text-gray-700 shadow-2xl bg-white">
+                            "If you go into the past, you have no idea what the consequences could be. You could destroy everything."
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 13: THE SPEED FORCE (WOW MECHANIC) -->
+            <section class="slide">
+                <div class="page-content">
+                    <div class="w-full max-w-3xl mx-auto flex flex-col items-center justify-center text-center h-full">
+                        <h2 class="font-tech font-bold tracking-widest mb-4 uppercase text-sm text-[var(--accent)] animate-pulse">Critical Velocity</h2>
+                        <h1 class="text-6xl md:text-8xl font-hero uppercase mb-12 font-black text-[var(--text-main)] drop-shadow-md italic">Break Time</h1>
+                        
+                        <button onclick="triggerSpeedForce()" class="tf-btn px-16 py-8 text-3xl w-full max-w-md shadow-xl bg-[var(--secondary)] text-black hover:text-black border-4 border-black" id="speed-btn">
+                            RUN, BARRY, RUN!
+                        </button>
+                        <p class="text-xs font-bold text-[var(--text-muted)] uppercase tracking-widest mt-10 font-tech">Student: Click to enter the Speed Force.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- THEME SHIFTS TO FLASHPOINT (DARK) HERE     -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 14: SCREENING PREP (FLASHPOINT MODE) -->
+            <section class="slide text-center">
+                <div class="page-content">
+                    <div class="max-w-4xl mx-auto flex flex-col items-center w-full">
+                        <span class="text-7xl mb-6 block drop-shadow-[0_0_20px_var(--accent-glow)]">🎬</span>
+                        <h2 class="font-tech font-bold tracking-widest mb-3 uppercase text-xs text-[var(--secondary)]">Video Prep</h2>
+                        <h1 class="text-5xl md:text-7xl font-hero uppercase mb-8 font-black text-white drop-shadow-md italic">Flashpoint</h1>
+                        
+                        <div class="tf-panel p-8 md:p-10 max-w-3xl border-l-8 border-l-[var(--secondary)] text-lg leading-relaxed text-left w-full shadow-[0_0_30px_var(--accent-glow)] text-gray-300">
+                            <p class="mb-6 font-bold text-white border-b border-gray-700 pb-4">
+                                "Barry went to the past and changed it. Now, watch the official trailer to see the new world he created."
+                            </p>
+                            <p class="mb-3 font-bold">> How many Barry Allens do you see?</p>
+                            <p class="mb-3">> Is Superman in this new world, or someone else?</p>
+                            <p class="font-bold text-[var(--secondary)]">> Who is the Batman in this timeline?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 15: THE SCREENING ROOM -->
+            <section class="slide h-full">
+                <div class="page-content h-full w-full max-w-6xl mx-auto">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)] text-center drop-shadow-md">Global Feed</h2>
+                    <h1 class="text-5xl md:text-7xl font-hero uppercase mb-8 text-center font-black text-white drop-shadow-xl italic">Official Trailer</h1>
+                    
+                    <div class="w-full aspect-video rounded-xl overflow-hidden border-4 border-[var(--border-color)] bg-black shadow-[0_20px_50px_rgba(0,0,0,0.8)] relative shrink-0">
+                        <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/hebWYacbdvc?rel=0" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT IV: POST-TEACHING (Pages 16-19)        -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 16: COMPREHENSION CHECK -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)] text-center">Data Analysis</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-10 text-center font-black text-white drop-shadow-md italic">What Happened?</h1>
+                    
+                    <div class="space-y-6 max-w-4xl mx-auto w-full">
+                        <div class="tf-panel p-8 interactive-card text-left border-l-4 border-blue-500" onclick="this.classList.toggle('open')">
+                            <p class="font-bold text-xl md:text-2xl text-white font-base">Q: Did Barry save his mom in the past?</p>
+                            <div class="reveal-content text-[var(--secondary)] font-bold text-xl mt-4 border-t border-gray-700 pt-4 font-hero uppercase">
+                                [ Yes, he did. But he broke the universe. ]
+                            </div>
+                        </div>
+                        <div class="tf-panel p-8 interactive-card text-left border-l-4 border-red-500" onclick="this.classList.toggle('open')">
+                            <p class="font-bold text-xl md:text-2xl text-white font-base">Q: Are there Metahumans (heroes) to protect this new Earth?</p>
+                            <div class="reveal-content text-red-500 font-bold text-xl mt-4 border-t border-gray-700 pt-4 font-hero uppercase">
+                                [ No. There are no metahumans in this timeline. ]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 17: SCRIPT DECRYPTION (MECHANIC) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)] text-center">Audio Analysis</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-6 text-center font-black text-white italic">The Broken World</h1>
+                    <p class="text-sm text-gray-400 mb-8 font-base uppercase tracking-widest">Click highlighted words to reveal definitions and questions.</p>
+
+                    <div class="tf-panel p-8 md:p-12 max-w-4xl mx-auto w-full text-left font-medium text-xl leading-loose text-gray-300 border-2 border-[var(--border-color)]">
+                        "I <span class="clickable-word" onclick="showDef('Went', 'Past simple of GO.', 'Where did you go on your last vacation?')">went</span> back in time to <span class="clickable-word" onclick="showDef('Save', 'To stop someone from dying or being hurt.', 'Who is someone you would save in an emergency?')">save</span> my parents. But instead, I completely broke the universe. I created a world without metahumans... and now, there is no one to defend us. I <span class="clickable-word" onclick="showDef('Can\'t', 'Negative of CAN. Not able to do something.', 'What is one thing you can\'t do, but want to learn?')">can't</span> undo what I did. I <span class="clickable-word" onclick="showDef('Destroyed', 'Past simple of DESTROY. Broke completely.', 'Have you ever destroyed a phone or a toy by accident?')">destroyed</span> everything."
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 18: GRAMMAR APPLIED -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)] text-center">Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-8 text-center font-black text-white italic">Change The Future</h1>
+                    <p class="text-center text-lg mb-10 text-gray-400 font-bold max-w-2xl mx-auto">Rewrite the Active sentences into the Past Simple. Click to reveal.</p>
+
+                    <div class="space-y-6 max-w-4xl mx-auto w-full text-xl font-bold font-base">
+                        <div class="tf-panel p-6 border-l-4 border-[var(--secondary)] interactive-card text-left" onclick="this.querySelector('.ans').classList.toggle('hidden')">
+                            <p class="text-gray-400 text-sm mb-1 font-normal">Present: I can change the past.</p>
+                            <p class="text-white mb-2">Past: Yesterday, I <span class="border-b-2 border-gray-600 px-6 mx-2 text-transparent">___</span> the past.</p>
+                            <div class="ans hidden mt-4 pt-4 border-t border-gray-700 text-[var(--secondary)] font-bold text-2xl uppercase font-hero">> changed</div>
+                        </div>
+                        <div class="tf-panel p-6 border-l-4 border-blue-500 interactive-card text-left" onclick="this.querySelector('.ans').classList.toggle('hidden')">
+                            <p class="text-gray-400 text-sm mb-1 font-normal">Present: He sees his mother.</p>
+                            <p class="text-white mb-2">Past: He <span class="border-b-2 border-gray-600 px-6 mx-2 text-transparent">___</span> his mother again.</p>
+                            <div class="ans hidden mt-4 pt-4 border-t border-gray-700 text-blue-400 font-bold text-2xl uppercase font-hero">> saw</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 19: DEEP DISCUSSION -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)] text-center">Philosophy</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-10 text-center font-black text-white drop-shadow-md italic">Accepting Pain</h1>
+                    
+                    <div class="tf-panel p-12 max-w-4xl mx-auto w-full text-center border-t-4 border-red-600">
+                        <span class="text-7xl mb-8 block opacity-90">💔</span>
+                        <p class="text-2xl font-bold leading-relaxed mb-10 text-gray-200">
+                            "Batman tells Barry: 'Our scars make us who we are.' Do you think our bad experiences and sadness make us stronger people?"
+                        </p>
+                        
+                        <div class="bg-black/50 p-6 rounded text-left border border-gray-700">
+                            <p class="font-bold text-[var(--secondary)] font-tech text-xs mb-2 tracking-widest uppercase">🗣️ Discussion Prompt:</p>
+                            <p class="italic text-lg text-white">"Yes, because when we suffer we learn to..." / "No, because pain just..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT V: ROLEPLAYS & SECOND WATCH            -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 20: ROLEPLAY 1 (BARRY VS BRUCE) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)] text-center">Roleplay</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-10 text-center font-black text-white italic">The Argument</h1>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto min-h-[35vh]">
+                        <!-- Student (Barry) -->
+                        <div class="flex-1 tf-panel p-8 text-center bg-blue-900/10 border-blue-500 border-t-8 border-t-blue-500 shadow-[0_0_30px_rgba(37,99,235,0.2)]">
+                            <h3 class="text-3xl font-black mb-2 uppercase text-blue-400 font-hero">Student</h3>
+                            <p class="text-xs tracking-widest mb-6 font-bold uppercase text-blue-500 font-tech">Plays: Barry (The Flash)</p>
+                            <p class="text-xl italic font-medium text-white text-left mb-4">"I CAN save her! I CAN run fast and change it!"</p>
+                            <p class="text-xl italic font-medium text-white text-left">"I don't want to be sad anymore!"</p>
+                        </div>
+                        <!-- Teacher (Bruce) -->
+                        <div class="flex-1 tf-panel p-8 text-center bg-gray-900 border-gray-700 border-t-8 border-t-gray-500">
+                            <h3 class="text-3xl font-black mb-2 uppercase text-gray-400 font-hero">Teacher</h3>
+                            <p class="text-xs tracking-widest mb-6 font-bold uppercase text-gray-500 font-tech">Plays: Bruce (Batman)</p>
+                            <p class="text-xl italic font-medium text-gray-300 text-left mb-4">"You CAN'T play God, Barry."</p>
+                            <p class="text-xl italic font-medium text-gray-300 text-left">"If you change the past, you destroy the future."</p>
+                        </div>
+                    </div>
+
+                    <div class="tf-panel p-6 mt-8 max-w-5xl w-full text-left bg-[var(--panel-bg)] border-l-4 border-l-[var(--secondary)] shadow-lg">
+                        <p class="font-bold text-[var(--secondary)] font-tech text-sm mb-2 tracking-widest uppercase">🗣️ Personal Follow-up:</p>
+                        <p class="text-lg font-medium text-[var(--text-main)] mb-3">Bruce is older and has more experience. Barry is young, emotional, and wants to fix things fast.</p>
+                        <ul class="list-disc pl-6 space-y-2 text-[var(--text-muted)] italic font-bold">
+                            <li>Have you ever had a strong argument with someone older (like a mentor or parent) because you thought you were right?</li>
+                            <li>When someone with more experience gives you advice, do you usually listen, or do you prefer to make your own mistakes to learn?</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 21: ROLEPLAY 2 (THE TWO BARRYS) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)] text-center">Roleplay</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-10 text-center font-black text-white italic">Meeting Yourself</h1>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 w-full max-w-5xl mx-auto min-h-[40vh]">
+                        <div class="flex-1 tf-panel p-8 text-center bg-red-900/10 border-red-600 border-t-8">
+                            <h3 class="text-3xl font-black mb-2 uppercase text-red-500 font-hero">Teacher</h3>
+                            <p class="text-xs tracking-widest mb-6 font-bold uppercase text-red-600 font-tech">Plays: Older Barry (Sad)</p>
+                            <p class="text-xl italic font-medium text-gray-300 text-left">"I lost my mom. I had a difficult life."</p>
+                        </div>
+                        <div class="flex-1 tf-panel p-8 text-center bg-yellow-900/10 border-yellow-500 border-t-8 shadow-[0_0_30px_rgba(253,224,71,0.2)]">
+                            <h3 class="text-3xl font-black mb-2 uppercase text-yellow-400 font-hero">Student</h3>
+                            <p class="text-xs tracking-widest mb-6 font-bold uppercase text-yellow-500 font-tech">Plays: Young Barry (Happy)</p>
+                            <p class="text-xl italic font-medium text-gray-300 text-left">"I never lost my mom. My life is perfect. Who are you?"</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 22: THE BUTTERFLY EFFECT -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)] text-center">Interactive Speaking</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-6 text-center font-black text-white italic">The Butterfly Effect</h1>
+                    <p class="text-center text-lg mb-8 text-gray-400 font-bold max-w-3xl mx-auto">If you change a small thing in the past, a big thing changes today.</p>
+                    
+                    <div class="tf-panel p-10 max-w-4xl mx-auto w-full text-center border-4 border-[var(--secondary)] bg-black">
+                        <span class="text-6xl mb-6 block">🦋</span>
+                        <p class="text-2xl font-bold mb-8 text-white leading-relaxed">
+                            "If you didn't learn English, what is one thing in your life today that would be different?"
+                        </p>
+                        
+                        <div class="bg-blue-900/30 p-6 rounded text-left border border-blue-500">
+                            <p class="font-bold text-blue-400 font-tech text-xs mb-2 tracking-widest uppercase">🗣️ Prompt:</p>
+                            <p class="italic text-lg text-white">"If I didn't speak English, I couldn't..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 23: THE SECOND WATCH -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)] text-center">The Second Watch</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-10 text-center font-black text-white italic">Watch Again</h1>
+                    
+                    <div class="w-full aspect-video rounded-xl overflow-hidden border-4 border-[var(--accent)] bg-black shadow-[0_0_40px_rgba(37,99,235,0.4)] relative shrink-0 max-w-5xl mx-auto">
+                        <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/hebWYacbdvc?rel=0" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 24: HOMEWORK -->
+            <section class="slide">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Post-Class Assignment</h2>
+                    <h1 class="text-4xl md:text-6xl font-hero uppercase mb-10 text-white italic">Barry's Journal</h1>
+                    
+                    <div class="tf-panel p-10 max-w-3xl text-left border-2 border-[var(--border-color)] bg-black/60 relative overflow-hidden w-full">
+                        <div class="absolute -top-4 -right-4 bg-[var(--accent)] text-white font-black uppercase tracking-widest px-6 py-2 text-xs font-tech transform rotate-6">HOMEWORK</div>
+                        <h3 class="text-2xl font-black mb-6 uppercase border-b border-gray-700 pb-3 tracking-widest font-hero text-white">Write a Journal Entry</h3>
+                        <p class="text-lg leading-relaxed font-medium mb-6 text-gray-300">
+                            "Imagine you are Barry Allen. Write a short paragraph (50-100 words) about what you did yesterday when you ran back in time."
+                        </p>
+                        <ul class="list-disc pl-6 text-base font-bold space-y-3 text-gray-400">
+                            <li>Use 3 verbs in the <strong class="text-[var(--secondary)]">Past Simple</strong> (I went, I saw, I changed).</li>
+                            <li>Use <strong class="text-[var(--accent)]">CAN</strong> or <strong class="text-[var(--accent)]">CAN'T</strong> one time.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 25: RATING & REBOOT -->
+            <section class="slide">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-tech font-bold tracking-widest mb-2 uppercase text-xs text-[var(--secondary)]">Session Complete</h2>
+                    <h1 class="text-5xl md:text-7xl font-hero uppercase mb-10 text-white italic">Fix The Timeline</h1>
+                    
+                    <div class="tf-panel p-8 text-center flex flex-col justify-center border-2 border-gray-700 bg-black/80 max-w-2xl mx-auto w-full mb-12">
+                        <p class="mb-6 text-lg font-bold text-gray-400 uppercase tracking-widest font-tech">Rate the speed of this lesson:</p>
+                        <div class="flex justify-center gap-3 md:gap-6 mb-8">
+                            <button onclick="rate(1)" class="bolt-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">⚡</button>
+                            <button onclick="rate(2)" class="bolt-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">⚡</button>
+                            <button onclick="rate(3)" class="bolt-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">⚡</button>
+                            <button onclick="rate(4)" class="bolt-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">⚡</button>
+                            <button onclick="rate(5)" class="bolt-rating text-5xl md:text-6xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-md">⚡</button>
+                        </div>
+                        <div id="rat-hub" class="hidden p-3 bg-[var(--accent)] rounded-lg font-bold text-sm text-center uppercase tracking-widest text-white w-max mx-auto font-tech">> RATED <span id="star-c" class="text-[var(--secondary)] mx-2 font-black text-3xl"></span> BOLTS.</div>
+                    </div>
+
+                    <button onclick="window.location.reload();" class="tf-btn px-12 py-5 text-xl shadow-[0_0_30px_var(--accent-glow)]">
+                        Return to Present Day
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- DICTIONARY MODAL -->
+    <div id="dict-modal">
+        <div class="tf-modal-bg rounded-xl max-w-lg w-full m-4 p-8 relative z-10 text-white flex flex-col text-left border-4 border-[#3b82f6] shadow-[0_0_50px_rgba(37,99,235,0.5)]">
+            <button onclick="closeDict()" class="absolute top-4 right-4 text-white/50 hover:text-white font-black text-2xl z-20">✕</button>
+            <h3 id="dict-word" class="font-hero font-black text-5xl mb-4 text-[#fde047] uppercase tracking-wider drop-shadow-[0_0_10px_rgba(253,224,71,0.8)] italic">Word</h3>
+            <div class="bg-black/80 p-6 rounded border border-[#3b82f6]/50 mb-6">
+                <p id="dict-def" class="text-xl font-medium leading-relaxed text-gray-200">Definition goes here.</p>
+            </div>
+            <!-- Follow Up Box -->
+            <div class="border-l-8 border-[#dc2626] bg-[#dc2626]/10 p-5 rounded-r">
+                <p class="text-[11px] font-black text-[#dc2626] uppercase tracking-widest mb-2 font-tech">🗣️ Discussion Prompt:</p>
+                <p id="dict-prompt" class="font-bold text-lg text-white">Question goes here?</p>
+            </div>
+        </div>
+    </div>
+    <style>
+        #dict-modal { position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); }
+        .tf-modal-bg { background: linear-gradient(135deg, #0f172a 0%, #020617 100%); }
+    </style>
+
+    <!-- BOTTOM BAR -->
+    <footer class="fixed bottom-0 left-0 w-full h-16 md:h-20 bg-[var(--panel-bg)]/95 backdrop-blur-xl border-t-2 border-[var(--border-color)] z-40 flex items-center justify-between px-4 md:px-8 transition-colors duration-1000">
+        <div class="hidden md:flex flex-1 items-center gap-2">
+            <span class="font-black text-2xl tracking-widest uppercase text-[var(--accent)] font-hero italic">WOLFLIX</span>
+            <span class="text-xs uppercase tracking-widest border-l-2 border-[var(--border-color)] pl-3 opacity-70 font-bold text-[var(--text-main)] font-tech">Masterclass</span>
+        </div>
+
+        <div class="flex items-center justify-center flex-1 gap-4 md:gap-6">
+            <button onclick="prevSlide()" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border-2 border-[var(--border-color)] rounded-full hover:bg-[var(--accent)] hover:text-white transition-colors text-[var(--text-main)] shadow-sm font-bold bg-[var(--bg-top)]" id="btn-prev">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="w-32 md:w-40 bg-gray-300 h-2 md:h-3 rounded-full overflow-hidden border border-[var(--border-color)] shadow-inner">
+                <div id="lcd-prog" class="h-full bg-[var(--secondary)] w-0 transition-all duration-300 shadow-[0_0_10px_var(--secondary)]"></div>
+            </div>
+            <button onclick="nextSlide()" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border-2 border-[var(--border-color)] rounded-full hover:bg-[var(--accent)] hover:text-white transition-colors text-[var(--text-main)] shadow-sm font-bold bg-[var(--bg-top)]" id="btn-next">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <div class="flex-1 text-right font-bold tracking-widest uppercase text-sm md:text-lg font-tech text-[var(--text-muted)]">
+            <span id="page-num" class="text-[var(--accent)] ml-1 font-black">01</span> <span class="opacity-50 text-xs font-base">/ 25</span>
+        </div>
+    </footer>
+
+    <!-- SLIDE-OUT NOTEPAD -->
+    <aside id="notepad-panel" class="fixed top-0 right-0 w-full max-w-md h-full bg-[#f8fafc]/95 backdrop-blur-2xl border-l-4 border-[var(--accent)] z-50 translate-x-full flex flex-col shadow-[-10px_0_30px_rgba(0,0,0,0.5)] transition-transform duration-500">
+        <div class="p-6 border-b-2 border-gray-200 bg-white flex justify-between items-center">
+            <h2 class="font-bold text-[var(--accent)] uppercase tracking-widest text-lg font-hero italic">Crime Lab Notes</h2>
+            <button onclick="toggleNotepad()" class="text-gray-500 hover:text-black font-black text-2xl px-2 transition-colors">✕</button>
+        </div>
+        <textarea class="flex-1 w-full bg-transparent p-8 font-base text-gray-800 text-lg leading-relaxed outline-none resize-none placeholder:text-gray-400" placeholder="Type notes or student feedback here..."></textarea>
+    </aside>
+
+    <!-- JS LOGIC -->
+    <script>
+        // --- 1. Pagination Logic ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let isSpeedForce = false;
+
+        function updateUI() {
+            document.getElementById('page-num').innerText = (currentSlide + 1).toString().padStart(2, '0');
+            
+            const prog = document.getElementById('lcd-prog');
+            if(totalSlides > 1) prog.style.width = `${(currentSlide / (totalSlides - 1)) * 100}%`;
+
+            document.getElementById('btn-prev').disabled = currentSlide === 0;
+            document.getElementById('btn-next').disabled = currentSlide === totalSlides - 1;
+            
+            // Pausa o iframe se sair da página de vídeo
+            const iframes = document.querySelectorAll('iframe');
+            iframes.forEach(iframe => {
+                const src = iframe.src;
+                iframe.src = src; 
+            });
+
+            // Fallback for Speed Force Mode (If user uses keyboard to skip)
+            if (currentSlide >= 13 && !document.body.classList.contains('theme-flashpoint')) {
+                document.body.classList.add('theme-flashpoint');
+                document.getElementById('header-title').innerText = "FLASHPOINT TIMELINE";
+            } else if (currentSlide < 12 && document.body.classList.contains('theme-flashpoint')) {
+                document.body.classList.remove('theme-flashpoint');
+                document.getElementById('header-title').innerText = "Central City Labs";
+                const btn = document.getElementById('speed-btn');
+                if(btn) btn.disabled = false;
+                isSpeedForce = false;
+            }
+
+            slides[currentSlide].scrollTo(0,0);
+        }
+
+        function goToSlide(i) {
+            if (i < 0 || i >= totalSlides) return;
+            slides.forEach(s => s.classList.remove('active'));
+            currentSlide = i;
+            slides[currentSlide].classList.add('active');
+            updateUI();
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        window.nextSlide = nextSlide;
+        window.prevSlide = prevSlide;
+        window.goToSlide = goToSlide;
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight') nextSlide();
+            if(e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // --- 2. Fullscreen & Notepad ---
+        function toggleFullscreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+            const req = docEl.requestFullscreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+            try {
+                if (!doc.fullscreenElement) {
+                    const promise = req ? req.call(docEl) : null;
+                    if (promise && promise.catch) promise.catch(err => console.warn(err));
+                } else {
+                    const promise = exit ? exit.call(doc) : null;
+                    if (promise && promise.catch) promise.catch(err => console.warn(err));
+                }
+            } catch (err) { console.warn(err); }
+        }
+
+        function toggleNotepad() { document.getElementById('notepad-panel').classList.toggle('translate-x-full'); }
+
+        // --- 3. Praise System ---
+        function triggerPraise(main, icon) {
+            const popup = document.getElementById('praise-popup');
+            const textContainer = document.getElementById('praise-text');
+            textContainer.innerHTML = `${main}`;
+            popup.classList.remove('hidden', 'praise-anim');
+            void popup.offsetWidth;
+            popup.classList.add('praise-anim');
+            setTimeout(() => { popup.classList.remove('praise-anim'); popup.classList.add('hidden'); }, 2500);
+        }
+
+        // --- 4. THE SPEED FORCE TRANSITION (WOW Mechanic) ---
+        function generateLightning() {
+            const container = document.getElementById('speed-force-layer');
+            for(let i=0; i<15; i++) {
+                const bolt = document.createElement('div');
+                bolt.className = 'lightning';
+                bolt.style.left = `${Math.random() * 100}vw`;
+                bolt.style.animation = `timeTravel ${Math.random() * 2 + 1}s infinite`;
+                container.appendChild(bolt);
+            }
+        }
+
+        function triggerSpeedForce() {
+            if (isSpeedForce) { nextSlide(); return; }
+            
+            const btn = document.getElementById('speed-btn');
+            if (btn) btn.disabled = true;
+            
+            const overlay = document.getElementById('speed-force-layer');
+            generateLightning();
+            overlay.classList.add('speed-active');
+            
+            // Troca o tema visual enquanto a tela pisca
+            setTimeout(() => {
+                document.body.classList.add('theme-flashpoint');
+                document.getElementById('header-title').innerText = "FLASHPOINT TIMELINE";
+                isSpeedForce = true;
+            }, 1500);
+
+            // Avança slide automaticamente
+            setTimeout(() => {
+                nextSlide(); 
+                overlay.classList.remove('speed-active');
+                overlay.innerHTML = `<div class="absolute inset-0 flex flex-col items-center justify-center text-[#fde047] font-hero"><span class="text-7xl mb-4 font-black italic drop-shadow-[0_0_20px_#2563eb]">⚡</span><span class="text-5xl mt-2 tracking-widest uppercase italic animate-pulse">BREAKING THE TIMELINE</span></div>`;
+            }, 3000);
+        }
+
+        // --- 5. Click-to-Match Game Logic ---
+        let selectedWord = { 1: null, 2: null };
+        let matchCount = { 1: 0, 2: 0 };
+
+        function handleMatchSelect(btn, type, lexId) {
+            if(btn.classList.contains('matched')) return;
+
+            if(type === 'word') {
+                document.querySelectorAll(`.word-btn-${lexId}`).forEach(b => {
+                    if(!b.classList.contains('matched')) b.classList.remove('selected');
+                });
+                btn.classList.add('selected');
+                selectedWord[lexId] = btn;
+            } else if (type === 'def' && selectedWord[lexId]) {
+                if(btn.dataset.match === selectedWord[lexId].dataset.match) {
+                    // Match Success
+                    btn.classList.add('matched');
+                    selectedWord[lexId].classList.add('matched');
+                    selectedWord[lexId].style.display = 'none'; // Hide word to save space
+                    
+                    // Show Follow up
+                    btn.querySelector('.def-text').innerHTML = `<strong class="text-[var(--accent)] font-hero text-xl uppercase tracking-widest">${selectedWord[lexId].innerText}:</strong><br>` + btn.querySelector('.def-text').innerText;
+                    btn.querySelector('.follow-up').classList.remove('hidden');
+                    
+                    selectedWord[lexId] = null;
+                    matchCount[lexId]++;
+                    if(matchCount[lexId] === 4) triggerPraise('DATABASE RESTORED! 💾');
+                } else {
+                    // Error
+                    btn.classList.add('error-shake', 'border-red-500', 'bg-red-50');
+                    setTimeout(() => { btn.classList.remove('error-shake', 'border-red-500', 'bg-red-50'); }, 400);
+                }
+            }
+        }
+
+        // --- 6. Clickable Script Modal ---
+        function showDef(word, def, prompt) {
+            document.getElementById('dict-word').innerText = word;
+            document.getElementById('dict-def').innerText = def;
+            document.getElementById('dict-prompt').innerText = prompt;
+            document.getElementById('dict-modal').style.display = 'flex';
+        }
+        function closeDict() { document.getElementById('dict-modal').style.display = 'none'; }
+
+        // --- 7. Rating ---
+        function rate(n) {
+            const drops = document.querySelectorAll('.bolt-rating');
+            drops.forEach((d, i) => {
+                d.classList.toggle('grayscale', i >= n);
+                d.classList.toggle('opacity-30', i >= n);
+                if(i < n) d.style.filter = "drop-shadow(0 0 20px rgba(253,224,71,0.8))";
+                else d.style.filter = "none";
+            });
+            document.getElementById('rat-hub').classList.remove('hidden');
+            document.getElementById('star-c').innerText = n;
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
